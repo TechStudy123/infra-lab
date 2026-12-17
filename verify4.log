@@ -1,0 +1,409 @@
+
+=== 1 bridge vlan show sw1
+port              vlan-id  
+eth1              10 PVID Egress Untagged
+eth2              20 PVID Egress Untagged
+eth3              10
+                  20
+br0               1 PVID Egress Untagged
+
+=== 1b bridge vlan show l3sw
+port              vlan-id  
+eth1              10
+                  20
+eth2              30 PVID Egress Untagged
+eth3              30 PVID Egress Untagged
+eth4              30 PVID Egress Untagged
+eth5              30 PVID Egress Untagged
+eth6              30 PVID Egress Untagged
+eth7              30 PVID Egress Untagged
+eth8              30 PVID Egress Untagged
+eth9              30 PVID Egress Untagged
+eth10             30 PVID Egress Untagged
+br0               1 PVID Egress Untagged
+                  10
+                  20
+                  30
+
+=== 2 vlan30 を消して3行だけで作り直す
+port              vlan-id  
+br0               1 PVID Egress Untagged
+                  10
+                  20
+-- 3行だけ
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+2 packets transmitted, 0 received, 100% packet loss, time 1006ms
+
+-- self の後
+2 packets transmitted, 2 received, 0% packet loss, time 1046ms
+rtt min/avg/max/mdev = 0.072/0.103/0.134/0.031 ms
+2 packets transmitted, 2 received, 0% packet loss, time 1039ms
+rtt min/avg/max/mdev = 0.051/0.054/0.057/0.003 ms
+
+=== 3 ip route / traceroute / ip -br addr
+default via 10.0.0.2 dev eth11 
+10.0.0.0/30 dev eth11 proto kernel scope link src 10.0.0.1 
+192.168.10.0/24 dev vlan10 proto kernel scope link src 192.168.10.254 
+192.168.20.0/24 dev vlan20 proto kernel scope link src 192.168.20.254 
+192.168.30.0/24 dev vlan30 proto kernel scope link src 192.168.30.254 
+traceroute to 203.0.113.10 (203.0.113.10), 30 hops max, 60 byte packets
+ 1  192.168.10.254  0.058 ms  0.018 ms  0.016 ms
+ 2  10.0.0.2  0.065 ms  0.033 ms  0.023 ms
+ 3  203.0.113.10  0.064 ms  0.038 ms  0.029 ms
+lo               UNKNOWN        127.0.0.1/8 
+eth1@if15        UP             192.168.10.11/24 
+PING 192.168.30.254 (192.168.30.254) 56(84) bytes of data.
+64 bytes from 192.168.30.254: icmp_seq=1 ttl=64 time=0.053 ms
+64 bytes from 192.168.30.254: icmp_seq=2 ttl=64 time=0.055 ms
+
+--- 192.168.30.254 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1041ms
+rtt min/avg/max/mdev = 0.053/0.054/0.055/0.001 ms
+
+=== 4 kea
+kea-3.0.3-1.el10_2.x86_64
+kea-api-password
+kea-ctrl-agent.conf
+kea-dhcp-ddns.conf
+kea-dhcp4.conf
+kea-dhcp6.conf
+2026-12-17 11:52:07.800 WARN  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_MT_DISABLED_QUEUE_CONTROL disabling dhcp queue control when multi-threading is enabled.
+2026-12-17 11:52:07.800 WARN  [kea-dhcp4.dhcp4/131.131232415414400] DHCP4_RESERVATIONS_LOOKUP_FIRST_ENABLED Multi-threading is enabled and host reservations lookup is always performed first.
+2026-12-17 11:52:07.800 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.10.0/24 with params: valid-lifetime=28800
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.20.0/24 with params: valid-lifetime=3600
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.30.0/24 with params: valid-lifetime=7200
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_CFGMGR_ADD_IFACE listening on interface eth1
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket type raw
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_LEASE_MGR_BACKENDS_REGISTERED the following lease backend types are available: memfile
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.hosts/131.131232415414400] HOSTS_BACKENDS_REGISTERED the following host backend types are available: 
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.dhcpsrv/131.131232415414400] DHCPSRV_FORENSIC_BACKENDS_REGISTERED the following forensic backend types are available: 
+2026-12-17 11:52:07.801 INFO  [kea-dhcp4.database/131.131232415414400] CONFIG_BACKENDS_REGISTERED the following config backend types are available: 
+rc=0
+Created symlink '/etc/systemd/system/multi-user.target.wants/kea-dhcp4.service' → '/usr/lib/systemd/system/kea-dhcp4.service'.
+● kea-dhcp4.service - Kea DHCPv4 Server
+     Loaded: loaded (/usr/lib/systemd/system/kea-dhcp4.service; enabled; preset: disabled)
+     Active: active (running) since Thu 2026-12-17 11:52:07 UTC; 2s ago
+ Invocation: 65a0a66dd1cb478ab24419e178b4b644
+       Docs: man:kea-dhcp4(8)
+   Main PID: 149 (kea-dhcp4)
+Dec 17 11:52:07 dhcp1 kea-dhcp4[149]: 2026-12-17 11:52:07.934 INFO  [kea-dhcp4.dhcpsrv/149.134275204475008] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 192.168.30.0/24
+Dec 17 11:52:07 dhcp1 kea-dhcp4[149]: 2026-12-17 11:52:07.935 INFO  [kea-dhcp4.dhcp4/149.134275204475008] DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 2, queue size: 64
+Dec 17 11:52:07 dhcp1 kea-dhcp4[149]: 2026-12-17 11:52:07.935 INFO  [kea-dhcp4.dhcp4/149.134275204475008] DHCP4_STARTED Kea DHCPv4 server version 3.0.3 started
+Dec 17 11:52:07 dhcp1 systemd[1]: Started kea-dhcp4.service - Kea DHCPv4 Server.
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.30.100, server 192.168.30.11
+udhcpc: lease of 192.168.30.100 obtained from 192.168.30.11, lease time 7200
+lo               UNKNOWN        127.0.0.1/8 
+eth1@if13        UP             192.168.30.100/24 
+relay rc=0
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.10.100, server 192.168.30.11
+udhcpc: lease of 192.168.10.100 obtained from 192.168.30.11, lease time 28800
+lo               UNKNOWN        127.0.0.1/8 
+eth1@if15        UP             192.168.10.100/24 
+default via 192.168.10.254 dev eth1 
+192.168.10.0/24 dev eth1 proto kernel scope link src 192.168.10.100 
+nameserver 192.168.30.12
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.20.100, server 192.168.30.11
+udhcpc: lease of 192.168.20.100 obtained from 192.168.30.11, lease time 3600
+lo               UNKNOWN        127.0.0.1/8 
+eth1@if18        UP             192.168.20.100/24 
+address,hwaddr,client_id,valid_lifetime,expire,subnet_id,fqdn_fwd,fqdn_rev,hostname,state,user_context,pool_id
+192.168.30.100,aa:c1:ab:c1:49:72,01:aa:c1:ab:c1:49:72,7200,1797515530,30,0,0,,0,,0
+192.168.10.100,aa:c1:ab:f1:77:79,01:aa:c1:ab:f1:77:79,28800,1797537131,10,0,0,,0,,0
+192.168.20.100,aa:c1:ab:0e:37:55,01:aa:c1:ab:0e:37:55,3600,1797511931,20,0,0,,0,,0
+
+=== 5 bind
+bind-9.18.33-30.el10_3.1.x86_64
+11:	listen-on port 53 { 127.0.0.1; };
+12:	listen-on-v6 port 53 { ::1; };
+19:	allow-query     { localhost; };
+22:	 - If you are building an AUTHORITATIVE DNS server, do NOT enable recursion.
+24:	   recursion. 
+31:	recursion yes;
+33:	dnssec-validation yes;
+11:	listen-on port 53 { any; };
+12:	listen-on-v6 port 53 { ::1; };
+19:	allow-query     { localhost; 192.168.0.0/16; };
+20:	forwarders      { 203.0.113.10; };
+21:	allow-recursion { localhost; 192.168.0.0/16; };
+checkconf rc=0
+zone corp.example.jp/IN: loaded serial 2026121701
+OK
+zone 30.168.192.in-addr.arpa/IN: loaded serial 2026121701
+OK
+Created symlink '/etc/systemd/system/multi-user.target.wants/named.service' → '/usr/lib/systemd/system/named.service'.
+active
+Dec 17 11:52:13 dns1 named[166]: zone localhost.localdomain/IN: loaded serial 0
+Dec 17 11:52:13 dns1 named[166]: zone corp.example.jp/IN: loaded serial 2026121701
+Dec 17 11:52:13 dns1 named[166]: zone 1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa/IN: loaded serial 0
+
+; <<>> DiG 9.18.50 <<>> portal.corp.example.jp
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 13273
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 3ba3c842fa8dbf46010000006b23ccef29645917ea73f5d5 (good)
+;; QUESTION SECTION:
+;portal.corp.example.jp.		IN	A
+
+;; ANSWER SECTION:
+portal.corp.example.jp.	3600	IN	A	192.168.30.21
+
+;; Query time: 1 msec
+;; SERVER: 192.168.30.12#53(192.168.30.12) (UDP)
+;; WHEN: Thu Dec 17 11:52:15 UTC 2026
+;; MSG SIZE  rcvd: 95
+
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 23411
+;; SERVER: 192.168.30.12#53(192.168.30.12) (UDP)
+dns1.corp.example.jp.
+-- named を止めた
+;; communications error to 192.168.30.12#53: connection refused
+;; communications error to 192.168.30.12#53: connection refused
+;; communications error to 192.168.30.12#53: connection refused
+
+; <<>> DiG 9.18.50 <<>> portal.corp.example.jp
+;; global options: +cmd
+;; no servers could be reached
+Command exited with non-zero status 9
+real	0m 0.02s
+user	0m 0.00s
+sys	0m 0.01s
+-- 届かない宛先
+;; communications error to 192.168.30.99#53: timed out
+;; communications error to 192.168.30.99#53: timed out
+;; communications error to 192.168.30.99#53: timed out
+
+; <<>> DiG 9.18.50 <<>> @192.168.30.99 portal.corp.example.jp
+; (1 server found)
+;; global options: +cmd
+;; no servers could be reached
+Command exited with non-zero status 9
+real	0m 15.03s
+user	0m 0.00s
+sys	0m 0.00s
+
+=== 6 apache
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 192.168.30.21. Set the 'ServerName' directive globally to suppress this message
+Syntax OK
+Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.
+active
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 192.168.30.22. Set the 'ServerName' directive globally to suppress this message
+Syntax OK
+Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.
+active
+HTTP/1.1 200 OK
+Date: Thu, 17 Dec 2026 11:52:38 GMT
+Server: Apache/2.4.63 (AlmaLinux)
+Last-Modified: Thu, 17 Dec 2026 11:52:36 GMT
+ETag: "11-662d3070bac92"
+Accept-Ranges: bytes
+Content-Length: 17
+Content-Type: text/html; charset=UTF-8
+
+portal from web1
+
+=== 7 haproxy
+haproxy-3.0.5-7.el10_3.1.x86_64
+keepalived-2.2.8-9.el10.x86_64
+rc=0
+Created symlink '/etc/systemd/system/multi-user.target.wants/haproxy.service' → '/usr/lib/systemd/system/haproxy.service'.
+active
+haproxy-3.0.5-7.el10_3.1.x86_64
+keepalived-2.2.8-9.el10.x86_64
+rc=0
+Created symlink '/etc/systemd/system/multi-user.target.wants/haproxy.service' → '/usr/lib/systemd/system/haproxy.service'.
+active
+portal from web1
+portal from web2
+portal from web1
+portal from web2
+
+=== 8 keepalived
+rc=0
+Created symlink '/etc/systemd/system/multi-user.target.wants/keepalived.service' → '/usr/lib/systemd/system/keepalived.service'.
+rc=0
+Created symlink '/etc/systemd/system/multi-user.target.wants/keepalived.service' → '/usr/lib/systemd/system/keepalived.service'.
+eth1@if31        UP             192.168.30.31/24 192.168.30.30/24 
+eth1@if11        UP             192.168.30.32/24 
+-- lb1 を止めた
+eth1@if11        UP             192.168.30.32/24 192.168.30.30/24 
+Dec 17 11:52:57 lb2 Keepalived_vrrp[167]: Sending gratuitous ARP on eth1 for 192.168.30.30
+Dec 17 11:52:57 lb2 Keepalived_vrrp[167]: Sending gratuitous ARP on eth1 for 192.168.30.30
+Dec 17 11:52:57 lb2 Keepalived_vrrp[167]: Sending gratuitous ARP on eth1 for 192.168.30.30
+portal from web1
+-- lb1 を戻した
+eth1@if31        UP             192.168.30.31/24 192.168.30.30/24 
+eth1@if11        UP             192.168.30.32/24 
+
+=== 9 squid
+squid-6.10-15.el10_3.1.x86_64
+8:acl localnet src 0.0.0.1-0.255.255.255	# RFC 1122 "this" network (LAN)
+9:acl localnet src 10.0.0.0/8		# RFC 1918 local private network (LAN)
+10:acl localnet src 100.64.0.0/10		# RFC 6598 shared address space (CGN)
+11:acl localnet src 169.254.0.0/16 	# RFC 3927 link-local (directly plugged) machines
+12:acl localnet src 172.16.0.0/12		# RFC 1918 local private network (LAN)
+13:acl localnet src 192.168.0.0/16		# RFC 1918 local private network (LAN)
+14:acl localnet src fc00::/7       	# RFC 4193 local private network range
+15:acl localnet src fe80::/10      	# RFC 4291 link-local (directly plugged) machines
+33:http_access deny !Safe_ports
+36:http_access deny CONNECT !SSL_ports
+39:http_access allow localhost manager
+40:http_access deny manager
+45:http_access allow localhost
+53:http_access deny to_localhost
+57:http_access deny to_linklocal
+60:# INSERT YOUR OWN RULE(S) HERE TO ALLOW ACCESS FROM YOUR CLIENTS
+68:http_access deny all
+2026/12/17 11:53:12| WARNING: BCP 177 violation. Detected non-functional IPv6 loopback.
+2026/12/17 11:53:12| aclIpParseIpData: IPv6 has not been enabled.
+2026/12/17 11:53:12| aclIpParseIpData: IPv6 has not been enabled.
+2026/12/17 11:53:12| aclIpParseIpData: IPv6 has not been enabled.
+2026/12/17 11:53:12| Processing Configuration File: /etc/squid/squid.conf (depth 0)
+2026/12/17 11:53:12| Processing: acl localnet src 0.0.0.1-0.255.255.255	# RFC 1122 "this" network (LAN)
+2026/12/17 11:53:12| Processing: acl localnet src 10.0.0.0/8		# RFC 1918 local private network (LAN)
+2026/12/17 11:53:12| Processing: acl localnet src 100.64.0.0/10		# RFC 6598 shared address space (CGN)
+2026/12/17 11:53:12| Processing: acl localnet src 169.254.0.0/16 	# RFC 3927 link-local (directly plugged) machines
+2026/12/17 11:53:12| Processing: acl localnet src 172.16.0.0/12		# RFC 1918 local private network (LAN)
+2026/12/17 11:53:12| Processing: acl localnet src 192.168.0.0/16		# RFC 1918 local private network (LAN)
+2026/12/17 11:53:12| Processing: acl localnet src fc00::/7       	# RFC 4193 local private network range
+2026/12/17 11:53:12| aclIpParseIpData: IPv6 has not been enabled.
+2026/12/17 11:53:12| Processing: acl localnet src fe80::/10      	# RFC 4291 link-local (directly plugged) machines
+2026/12/17 11:53:12| aclIpParseIpData: IPv6 has not been enabled.
+2026/12/17 11:53:12| Processing: acl SSL_ports port 443
+2026/12/17 11:53:12| Processing: acl Safe_ports port 80		# http
+2026/12/17 11:53:12| Processing: acl Safe_ports port 21		# ftp
+2026/12/17 11:53:12| Processing: acl Safe_ports port 443		# https
+2026/12/17 11:53:12| Processing: acl Safe_ports port 70		# gopher
+2026/12/17 11:53:12| Processing: acl Safe_ports port 210		# wais
+2026/12/17 11:53:12| Processing: acl Safe_ports port 1025-65535	# unregistered ports
+2026/12/17 11:53:12| Processing: acl Safe_ports port 280		# http-mgmt
+2026/12/17 11:53:12| Processing: acl Safe_ports port 488		# gss-http
+2026/12/17 11:53:12| Processing: acl Safe_ports port 591		# filemaker
+2026/12/17 11:53:12| Processing: acl Safe_ports port 777		# multiling http
+2026/12/17 11:53:12| Processing: http_access deny !Safe_ports
+2026/12/17 11:53:12| Processing: http_access deny CONNECT !SSL_ports
+2026/12/17 11:53:12| Processing: http_access allow localhost manager
+2026/12/17 11:53:12| Processing: http_access deny manager
+2026/12/17 11:53:12| Processing: http_access allow localhost
+2026/12/17 11:53:12| Processing: http_access deny to_localhost
+2026/12/17 11:53:12| Processing: http_access deny to_linklocal
+2026/12/17 11:53:12| Processing: http_access deny all
+2026/12/17 11:53:12| Processing: http_port 3128
+2026/12/17 11:53:12| Processing: coredump_dir /var/spool/squid
+2026/12/17 11:53:12| Processing: refresh_pattern ^ftp:		1440	20%	10080
+2026/12/17 11:53:12| Processing: refresh_pattern -i (/cgi-bin/|\?) 0	0%	0
+2026/12/17 11:53:12| Processing: refresh_pattern .		0	20%	4320
+2026/12/17 11:53:12| Requiring client certificates.
+rc=0
+Created symlink '/etc/systemd/system/multi-user.target.wants/squid.service' → '/usr/lib/systemd/system/squid.service'.
+active
+403
+1797508395.990      0 192.168.10.100 TCP_DENIED/403 3364 GET http://203.0.113.10/ - HIER_NONE/- text/html
+
+=== 10 nft
+check rc=0
+apply rc=0
+table ip nat {
+	chain post {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "eth3" masquerade
+	}
+}
+table ip filter {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ip saddr 192.168.10.0/24 ip daddr 192.168.40.11 tcp dport 3128 accept
+		ip saddr 192.168.40.11 oifname "eth3" tcp dport { 80, 443 } accept
+		ip saddr 192.168.40.11 ip daddr 192.168.30.12 udp dport 53 accept
+	}
+}
+direct 000
+rc=28
+proxy 403
+
+=== 11 radius
+freeradius-3.2.8-2.el10_3.2.x86_64
+402:	auth = no
+421:	#  auth_badpass  - logs password if it's rejected
+422:	#  auth_goodpass - logs password if it's correct
+426:	auth_badpass = no
+427:	auth_goodpass = no
+430:	#  for these to work, the "auth" and "auth_goodpass" or "auth_badpass"
+Created symlink '/etc/systemd/system/multi-user.target.wants/radiusd.service' → '/usr/lib/systemd/system/radiusd.service'.
+active
+-- client の登録なしで 192.168.30.41 へ
+	Message-Authenticator = 0x00
+	Cleartext-Password = "pass1234"
+(0) No reply from server for ID 110 socket 3
+active
+Sent Access-Request Id 219 from 0.0.0.0:45030 to 192.168.30.41:1812 length 76
+	User-Name = "tanaka"
+	User-Password = "pass1234"
+	NAS-IP-Address = 192.168.30.21
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "pass1234"
+Received Access-Accept Id 219 from 192.168.30.41:1812 to 192.168.30.21:45030 length 38
+	Message-Authenticator = 0xd4c5d95352e12e2b675ce09b986a8872
+(0) -: Expected Access-Accept got Access-Reject
+Received Access-Reject Id 184 from 192.168.30.41:1812 to 192.168.30.21:35030 length 38
+	Message-Authenticator = 0xe3ece204e784272b97aa750095b35467
+Thu Dec 17 11:53:47 2026 : Error: It looks like the client has been updated to protect from the BlastRADIUS attack.
+Thu Dec 17 11:53:47 2026 : Error: Please set "require_message_authenticator = true" for client servers
+Thu Dec 17 11:53:47 2026 : Error: !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Thu Dec 17 11:53:47 2026 : Auth: (0) Login OK: [tanaka] (from client servers port 0)
+Thu Dec 17 11:53:47 2026 : Auth: (1) Login incorrect (pap: Cleartext password does not match "known good" password): [tanaka] (from client servers port 0)
+-- 違う共有鍵
+	Message-Authenticator = 0x00
+	Cleartext-Password = "pass1234"
+(0) No reply from server for ID 246 socket 3
+
+real	0m15.049s
+user	0m0.019s
+sys	0m0.017s
+
+=== 12 chrony
+3:pool 2.almalinux.pool.ntp.org iburst
+active
+3:server 192.168.30.41 iburst
+Could not bind/connect client Unix socket
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.30.41                10   6    17     3   -312ns[ -980ns] +/-   14us
+---
+Could not bind/connect client Unix socket
+Reference ID    : C0A81E29 (192.168.30.41)
+Stratum         : 11
+Ref time (UTC)  : Thu Dec 17 11:54:12 2026
+System time     : 0.000000342 seconds fast of NTP time
+
+=== 13 rsyslog tcp
+32:# for parameters see http://www.rsyslog.com/doc/imudp.html
+33:#module(load="imudp") # needs to be done just once
+34:#input(type="imudp" port="514")
+37:# for parameters see http://www.rsyslog.com/doc/imtcp.html
+38:#module(load="imtcp") # needs to be done just once
+39:#input(type="imtcp" port="514")
+rsyslogd: version 8.2604.0-5.el10_3.4, config validation run (level 1), master config /etc/rsyslog.conf
+rsyslogd: End of config validation run. Bye.
+active
+/var/log/messages:Dec 17 11:54:29 web1 root[448]: test from web1
+Dec 17 11:54:28 web1 rsyslogd[509]: imjournal: journal files changed, reloading...  [v8.2604.0-5.el10_3.4 try https://www.rsyslog.com/e/0 ]
+Dec 17 11:54:29 web1 root[448]: test from web1
+Dec 17 11:52:31 dns1 named[205]: zone localhost/IN: loaded serial 0
+
+=== 14 資源
+Mem:            7942        2814         167         196        5470        5127
+Thu Dec 17 11:54:33 UTC 2026
