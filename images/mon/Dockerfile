@@ -3,7 +3,7 @@ FROM infralab-server:2
 RUN mv /etc/yum.repos.d/off/*.repo /etc/yum.repos.d/ && rm -f /etc/yum.repos.d/epel*.repo /etc/yum.repos.d/lab.repo \
  && (rpm -q zabbix-release || rpm -Uvh https://repo.zabbix.com/zabbix/8.0/release/alma/10/noarch/zabbix-release-latest-8.0.el10.noarch.rpm \
   || rpm -Uvh https://repo.zabbix.com/zabbix/8.0/release/rhel/10/noarch/zabbix-release-latest.el10.noarch.rpm) \
- && dnf -y install zabbix-server-pgsql zabbix-web-pgsql zabbix-nginx-conf zabbix-sql-scripts zabbix-agent2 postgresql-server glibc-langpack-ja \
+ && dnf -y install zabbix-server-pgsql zabbix-web-pgsql zabbix-nginx-conf zabbix-sql-scripts zabbix-agent2 postgresql-server glibc-langpack-ja glibc-langpack-en \
  && dnf clean all && rpm -q zabbix-server-pgsql
 RUN mkdir -p /run/postgresql && chown postgres:postgres /run/postgresql && su - postgres -c "/usr/bin/initdb -D /var/lib/pgsql/data -E UTF8 --locale=C" >/dev/null \
  && su - postgres -c "/usr/bin/pg_ctl -D /var/lib/pgsql/data -l /tmp/pg.log -w start" || (cat /tmp/pg.log; false) \
