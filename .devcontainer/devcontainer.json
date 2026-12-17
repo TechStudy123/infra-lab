@@ -1,5 +1,15 @@
 {
   "name": "infra-lab",
   "image": "ghcr.io/srl-labs/containerlab/devcontainer-dind-slim:0.83.0",
-  "postCreateCommand": "bash .devcontainer/setup.sh"
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.colorTheme": "Default Dark Modern",
+        "workbench.colorCustomizations": { "terminal.background": "#000000" },
+        "terminal.integrated.fontSize": 20,
+        "editor.fontSize": 22
+      }
+    }
+  }
 }
