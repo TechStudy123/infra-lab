@@ -111,7 +111,7 @@ topology:
     mon1:
       image: infralab-mon:1
       ports:
-        - 8080:8080
+        - 0.0.0.0:8080:8080
       exec:
         - ip addr add 192.168.30.51/24 dev eth1
         - ip route add 192.168.0.0/18 via 192.168.30.254
