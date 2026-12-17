@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# ラボを動かすコマンド
+#   lab start <題>      ラボを開始状態で起動（動いているラボは止める）
+#   lab stop            ラボを止める
+#   lab list            機器の一覧と状態
+#   lab in <機器>       機器に入る
+#   lab check <題>      できたかを確かめる
+#   lab build           機器のイメージを作る（初回だけ自動で動く）
+set -e
+DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+NODE=infralab-node:1; SRV=infralab-server:1
+cur() { docker ps --format '{{.Label "containerlab"}}' | grep -v '^$' | sort -u | head -1; }
+x() { docker exec "clab-$1-$2" sh -c "$3"; }
+build() {
+  docker image inspect $NODE >/dev/null 2>&1 || docker build -q -t $NODE "$DIR/images/node" >/dev/null
+  docker image inspect $SRV  >/dev/null 2>&1 || { echo "サーバーの機器を準備しています（初回だけ、数分）"; docker build -q -t $SRV "$DIR/images/server" >/dev/null; }
+}
+case "$1" in
+  build) build; echo "機器の準備ができました。" ;;
+  start)
+    [ -n "$2" ] && [ -f "$DIR/labs/$2/$2.clab.yml" ] || { echo "その題のラボはありません: $2"; ls "$DIR/labs"; exit 1; }
+    build
+    sudo containerlab destroy --all --cleanup --yes >/dev/null 2>&1 || true
+    sudo containerlab deploy -t "$DIR/labs/$2/$2.clab.yml" --reconfigure >"$DIR/.deploy.log" 2>&1 || { echo "起動に失敗しました。.deploy.log を見てください。"; tail -5 "$DIR/.deploy.log"; exit 1; }
+    for c in $(docker ps --filter "label=containerlab=$2" --format '{{.Names}}'); do
+      docker exec "$c" sh -c 'for f in /proc/sys/net/ipv6/conf/*/disable_ipv6; do echo 1 > "$f"; done' >/dev/null 2>&1 || true
+    done
+    echo "ラボ「$2」を起動しました。"; "$0" list ;;
+  stop) sudo containerlab destroy --all --cleanup --yes >/dev/null 2>&1 || true; echo "ラボを止めました。" ;;
+  list) docker ps --filter label=containerlab --format '{{.Label "clab-node-name"}}\t{{.State}}' | sort | sed 's/running/動作中/' ;;
+  in)
+    lab=$(cur); [ -n "$lab" ] || { echo "動いているラボがありません。lab start <題> で起動してください。"; exit 1; }
+    c="clab-$lab-$2"
+    docker inspect "$c" >/dev/null 2>&1 || { echo "その機器はありません: $2"; "$0" list; exit 1; }
+    if docker exec "$c" test -x /bin/bash; then exec docker exec -it -e PS1="[$2 \W]# " "$c" bash --norc; else exec docker exec -it -e PS1="$2:\w# " "$c" sh; fi ;;
+  check)
+    lab=${2:-$(cur)}
+    case "$lab" in
+      full) if x full pc1 "ping -c1 -W1 192.168.30.254" >/dev/null 2>&1; then echo "OK: PC1 からサーバーのセグメントのゲートウェイに届きました。"; else echo "まだ: 届きません。"; fi ;;
+      *) echo "このラボには確かめ方がありません: $lab" ;;
+    esac ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# //' ;;
+esac

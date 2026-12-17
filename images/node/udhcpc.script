@@ -1,0 +1,19 @@
+#!/bin/sh
+# udhcpc の設定スクリプト（ラボ用）。受け取ったアドレス・ゲートウェイ・DNS サーバーを機器に設定する。
+# /etc/resolv.conf はコンテナで差し替え（mv）できないので、中身を書き換える
+case "$1" in
+  deconfig)
+    ip -4 addr flush dev "$interface"
+    ip link set "$interface" up ;;
+  bound|renew)
+    ip -4 addr flush dev "$interface"
+    ip addr add "$ip/${mask:-24}" dev "$interface"
+    if [ -n "$router" ]; then
+      for r in $router; do ip route replace default via "$r" dev "$interface"; break; done
+    fi
+    if [ -n "$dns" ]; then
+      : > /etc/resolv.conf
+      for d in $dns; do echo "nameserver $d" >> /etc/resolv.conf; done
+    fi ;;
+esac
+exit 0

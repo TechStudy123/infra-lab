@@ -1,0 +1,4 @@
+.deploy.log
+.fault
+smoke.log
+clab-*/

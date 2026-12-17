@@ -1,0 +1,117 @@
+# 実機確認用: 全部の機器をつないだ形（ネットワークは出来ている。サーバーの中身は空）
+# 社員 VLAN10 192.168.10.0/24・来客 VLAN20 192.168.20.0/24・サーバー VLAN30 192.168.30.0/24・DMZ 192.168.40.0/24・外部 203.0.113.0/24
+name: full
+topology:
+  defaults:
+    kind: linux
+    network-mode: none
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1
+      net.ipv6.conf.default.disable_ipv6: 1
+  kinds:
+    linux:
+      image: infralab-node:1
+  nodes:
+    pc1:
+      exec: ['sh -c "true > /etc/resolv.conf"']
+    pc2:
+      exec: ['sh -c "true > /etc/resolv.conf"']
+    adm1:
+      exec: ['sh -c "true > /etc/resolv.conf"']
+    sw1:
+      exec:
+        - ip link add br0 type bridge vlan_filtering 1
+        - ip link set br0 up
+        - sh -c "for i in eth1 eth2 eth3; do ip link set $i master br0; ip link set $i up; bridge vlan del dev $i vid 1; done"
+        - bridge vlan add dev eth1 vid 10 pvid untagged
+        - bridge vlan add dev eth2 vid 20 pvid untagged
+        - bridge vlan add dev eth3 vid 10
+        - bridge vlan add dev eth3 vid 20
+    l3sw:
+      exec:
+        - ip link add br0 type bridge vlan_filtering 1
+        - ip link set br0 up
+        - sh -c "for i in eth1 eth2 eth3 eth4 eth5 eth6 eth7 eth8 eth9 eth10; do ip link set $i master br0; ip link set $i up; bridge vlan del dev $i vid 1; done"
+        - bridge vlan add dev eth1 vid 10
+        - bridge vlan add dev eth1 vid 20
+        - sh -c "for i in eth2 eth3 eth4 eth5 eth6 eth7 eth8 eth9 eth10; do bridge vlan add dev $i vid 30 pvid untagged; done"
+        - sh -c "for v in 10 20 30; do bridge vlan add dev br0 vid $v self; ip link add link br0 name vlan$v type vlan id $v; ip addr add 192.168.$v.254/24 dev vlan$v; ip link set vlan$v up; done"
+        - ip addr add 10.0.0.1/30 dev eth11
+        - ip route add default via 10.0.0.2
+        - sysctl -qw net.ipv4.ip_forward=1
+    fw1:
+      exec:
+        - ip addr add 10.0.0.2/30 dev eth1
+        - ip addr add 192.168.40.254/24 dev eth2
+        - ip addr add 203.0.113.1/24 dev eth3
+        - ip route add 192.168.0.0/18 via 10.0.0.1
+        - sysctl -qw net.ipv4.ip_forward=1
+        - nft add table ip nat
+        - sh -c "nft add chain ip nat post '{ type nat hook postrouting priority 100 ; }'"
+        - nft add rule ip nat post oifname eth3 masquerade
+    inet1:
+      exec:
+        - ip addr add 203.0.113.10/24 dev eth1
+        - ip route add default via 203.0.113.1
+        - sh -c "mkdir -p /srv/www && echo 'internet ok' > /srv/www/index.html && cd /srv/www && (python3 -m http.server 80 >/dev/null 2>&1 &)"
+    proxy1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.40.11/24 dev eth1
+        - ip route add default via 192.168.40.254
+    dhcp1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.11/24 dev eth1
+        - ip route add default via 192.168.30.254
+    dns1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.12/24 dev eth1
+        - ip route add default via 192.168.30.254
+    web1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.21/24 dev eth1
+        - ip route add default via 192.168.30.254
+    web2:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.22/24 dev eth1
+        - ip route add default via 192.168.30.254
+    lb1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.31/24 dev eth1
+        - ip route add default via 192.168.30.254
+    lb2:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.32/24 dev eth1
+        - ip route add default via 192.168.30.254
+    log1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.41/24 dev eth1
+        - ip route add default via 192.168.30.254
+    mon1:
+      image: infralab-server:1
+      exec:
+        - ip addr add 192.168.30.51/24 dev eth1
+        - ip route add default via 192.168.30.254
+  links:
+    - endpoints: ["pc1:eth1", "sw1:eth1"]
+    - endpoints: ["pc2:eth1", "sw1:eth2"]
+    - endpoints: ["sw1:eth3", "l3sw:eth1"]
+    - endpoints: ["dhcp1:eth1", "l3sw:eth2"]
+    - endpoints: ["dns1:eth1", "l3sw:eth3"]
+    - endpoints: ["web1:eth1", "l3sw:eth4"]
+    - endpoints: ["web2:eth1", "l3sw:eth5"]
+    - endpoints: ["lb1:eth1", "l3sw:eth6"]
+    - endpoints: ["lb2:eth1", "l3sw:eth7"]
+    - endpoints: ["log1:eth1", "l3sw:eth8"]
+    - endpoints: ["mon1:eth1", "l3sw:eth9"]
+    - endpoints: ["adm1:eth1", "l3sw:eth10"]
+    - endpoints: ["l3sw:eth11", "fw1:eth1"]
+    - endpoints: ["proxy1:eth1", "fw1:eth2"]
+    - endpoints: ["fw1:eth3", "inet1:eth1"]
