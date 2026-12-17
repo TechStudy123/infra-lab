@@ -8,12 +8,13 @@
 #   lab build           機器のイメージを作る（初回だけ自動で動く）
 set -e
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-NODE=infralab-node:1; SRV=infralab-server:1
+NODE=infralab-node:1; SRV=infralab-server:2; MON=infralab-mon:1
 cur() { docker ps --format '{{.Label "containerlab"}}' | grep -v '^$' | sort -u | head -1; }
 x() { docker exec "clab-$1-$2" sh -c "$3"; }
 build() {
   docker image inspect $NODE >/dev/null 2>&1 || docker build -q -t $NODE "$DIR/images/node" >/dev/null
-  docker image inspect $SRV  >/dev/null 2>&1 || { echo "サーバーの機器を準備しています（初回だけ、数分）"; docker build -q -t $SRV "$DIR/images/server" >/dev/null; }
+  docker image inspect $SRV  >/dev/null 2>&1 || { echo "サーバーの機器を準備しています（初回だけ、数分）"; docker build -t $SRV "$DIR/images/server" >"$DIR/.build-server.log" 2>&1 || { echo "失敗: .build-server.log"; tail -15 "$DIR/.build-server.log"; exit 1; }; }
+  docker image inspect $MON  >/dev/null 2>&1 || { echo "監視サーバーを準備しています（初回だけ、数分）"; docker build -t $MON "$DIR/images/mon" >"$DIR/.build-mon.log" 2>&1 || { echo "失敗: .build-mon.log"; tail -15 "$DIR/.build-mon.log"; exit 1; }; }
 }
 case "$1" in
   build) build; echo "機器の準備ができました。" ;;
