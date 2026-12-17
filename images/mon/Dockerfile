@@ -5,8 +5,8 @@ RUN mv /etc/yum.repos.d/off/*.repo /etc/yum.repos.d/ && rm -f /etc/yum.repos.d/e
   || rpm -Uvh https://repo.zabbix.com/zabbix/8.0/release/rhel/10/noarch/zabbix-release-latest.el10.noarch.rpm) \
  && dnf -y install zabbix-server-pgsql zabbix-web-pgsql zabbix-nginx-conf zabbix-sql-scripts zabbix-agent2 postgresql-server glibc-langpack-ja \
  && dnf clean all && rpm -q zabbix-server-pgsql
-RUN su - postgres -c "/usr/bin/initdb -D /var/lib/pgsql/data -E UTF8 --locale=C" >/dev/null \
- && su - postgres -c "/usr/bin/pg_ctl -D /var/lib/pgsql/data -w start" >/dev/null \
+RUN mkdir -p /run/postgresql && chown postgres:postgres /run/postgresql && su - postgres -c "/usr/bin/initdb -D /var/lib/pgsql/data -E UTF8 --locale=C" >/dev/null \
+ && su - postgres -c "/usr/bin/pg_ctl -D /var/lib/pgsql/data -l /tmp/pg.log -w start" || (cat /tmp/pg.log; false) \
  && su - postgres -c "psql -c \"create user zabbix password 'zabbix'\"" \
  && su - postgres -c "createdb -O zabbix zabbix" \
  && zcat /usr/share/zabbix/sql-scripts/postgresql/server.sql.gz | su - postgres -c "psql -q -U zabbix zabbix" >/dev/null \
