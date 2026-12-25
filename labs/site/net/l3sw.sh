@@ -15,6 +15,7 @@ ip link set eth20 up
 ip route add default via 10.0.0.2
 sysctl -qw net.ipv4.ip_forward=1
 mkdir -p /var/log/ulog /etc/dnsmasq.d
+: > /etc/dnsmasq.conf
 printf '[global]\nlogfile="/var/log/ulog/ulogd.log"\nstack=log1:NFLOG,base1:BASE,ifi1:IFINDEX,ip2str1:IP2STR,print1:PRINTPKT,emu1:LOGEMU\n[log1]\ngroup=1\n[emu1]\nfile="/var/log/firewall.log"\nsync=1\n' > /etc/ulogd.conf
 ulogd -d
 # 同じ区画の中の通信には、ルーター用のルールを当てない（Docker の設定を打ち消す）

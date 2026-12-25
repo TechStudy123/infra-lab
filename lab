@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ラボを動かすコマンド
-#   lab start <章の番号>   その章の開始の状態でラボを起動（1 は、できあがった拠点）
+#   lab start <章> [何本目] その章の開始の状態でラボを起動（2つ目の数字は、その章の何本目のハンズオンか）
 #   lab stop               ラボを止める
 #   lab list               機器の一覧
 #   lab in <機器>          機器に入る（出るときは exit）
@@ -24,14 +24,16 @@ case "$1" in
   build) build; echo "機器の準備ができました。" ;;
   start)
     case "$2" in 1|2|3|4|5|6|7|8|9|10) ;; *) echo "章の番号（1〜10）を付けてください。例: lab start 2"; exit 1 ;; esac
+    case "${3:-1}" in [1-6]) ;; *) echo "2つ目の数字は、何本目のハンズオンか（1〜6）です。例: lab start 3 2"; exit 1 ;; esac
     build
     echo "ラボを起動しています…"
     down
     sudo containerlab deploy -t "$DIR/labs/site/site.clab.yml" --reconfigure >"$DIR/.deploy.log" 2>&1 || { echo "起動に失敗しました。.deploy.log の最後の行を見てください。"; tail -5 "$DIR/.deploy.log"; exit 1; }
-    echo "第$2章の開始の状態にしています…"
-    bash "$DIR/labs/site/steps.sh" "$2" >"$DIR/.steps.log" 2>&1
+    w="第$2章"; [ -n "$3" ] && w="第$2章の$3本目のハンズオン"
+    echo "${w}の開始の状態にしています…"
+    bash "$DIR/labs/site/steps.sh" "$2" "${3:-1}" >"$DIR/.steps.log" 2>&1
     grep "うまくいきませんでした" "$DIR/.steps.log"
-    echo "第$2章の準備ができました。" ;;
+    echo "${w}の準備ができました。" ;;
   stop) down; echo "ラボを止めました。" ;;
   list)
     docker ps --filter "name=$P-" --format '{{.Names}}' | grep -q . || { echo "ラボは動いていません。lab start <章の番号> で起動してください。"; exit 0; }
@@ -40,8 +42,8 @@ case "$1" in
     done < "$DIR/labs/site/nodes.txt" ;;
   in)
     need "$2"; c="$P-$2"
-    if docker exec "$c" test -x /bin/bash; then exec docker exec -it -w /root -e PS1="[$2 \W]# " "$c" sh -c "umask 022; exec bash --norc"
-    else exec docker exec -it -w /root -e PS1="[$2 \W]# " "$c" sh -c "umask 022; exec sh"; fi ;;
+    if docker exec "$c" test -x /bin/bash; then exec docker exec -it -w /root -e LAB_PS1="[$2 \W]# " "$c" sh -c 'umask 022; PS1="$LAB_PS1" exec bash --norc'
+    else exec docker exec -it -w /root -e LAB_PS1="[$2 \W]# " "$c" sh -c 'umask 022; PS1="$LAB_PS1" exec sh'; fi ;;
   reset)
     need "$2"; c="$P-$2"; img=$(docker inspect -f '{{.Config.Image}}' "$c")
     [ "$img" = "$SRV" ] || { echo "入れ替えられるのはサーバーだけです: $2"; exit 1; }
