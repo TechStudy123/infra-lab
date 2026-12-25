@@ -1,5 +1,5 @@
 # 監視サーバー（Zabbix 8.0 LTS・PostgreSQL・Nginx を入れ済み。データベースも作成済み）
-FROM infralab-server:3
+FROM infralab-server:4
 RUN mv /etc/yum.repos.d/off/*.repo /etc/yum.repos.d/ && rm -f /etc/yum.repos.d/epel*.repo /etc/yum.repos.d/lab.repo \
  && (rpm -q zabbix-release || rpm -Uvh https://repo.zabbix.com/zabbix/8.0/release/alma/10/noarch/zabbix-release-latest-8.0.el10.noarch.rpm \
   || rpm -Uvh https://repo.zabbix.com/zabbix/8.0/release/rhel/10/noarch/zabbix-release-latest.el10.noarch.rpm) \

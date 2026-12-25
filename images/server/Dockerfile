@@ -2,7 +2,7 @@
 # ラボの中はインターネットにつながないので、使うパッケージをイメージの中のリポジトリ（/opt/repo）に入れておき、
 # サーバーの中で「dnf install kea」のように、ふつうの手順で入れられるようにする。
 FROM almalinux:10
-RUN dnf -y install systemd dnf-plugins-core createrepo_c iproute iputils procps-ng nano less bind-utils curl openssl tar diffutils openssh-server openssh-clients
+RUN dnf -y install systemd dnf-plugins-core createrepo_c iproute iputils procps-ng ncurses nano less bind-utils curl openssl tar diffutils openssh-server openssh-clients
 RUN dnf -y install epel-release || true
 RUN mkdir -p /opt/repo && cd /opt/repo && : > /opt/repo/MISSING \
  && for p in kea bind httpd mod_ssl squid haproxy keepalived freeradius freeradius-utils rsyslog chrony nftables traceroute net-snmp net-snmp-utils tcpdump; do \

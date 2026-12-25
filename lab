@@ -7,7 +7,7 @@
 #   lab reset <サーバー>   サーバー1台を、何も入っていない新しいサーバーに入れ替える
 #   lab build              機器の準備（はじめの1回は自動で動く）
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-NODE=infralab-node:2; SRV=infralab-server:3; MON=infralab-mon:2; P=clab-site
+NODE=infralab-node:3; SRV=infralab-server:4; MON=infralab-mon:3; P=clab-site
 b1() {
   docker image inspect "$1" >/dev/null 2>&1 && return
   echo "$3"

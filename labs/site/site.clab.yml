@@ -11,7 +11,7 @@ topology:
       net.ipv6.conf.all.disable_ipv6: 1
       net.ipv6.conf.default.disable_ipv6: 1
   kinds:
-    linux: { image: infralab-node:2 }
+    linux: { image: infralab-node:3 }
   nodes:
     pc1: { exec: ["sh /lab/net/pc.sh 192.168.10.11 192.168.10.254"] }
     pc2: { exec: ["sh /lab/net/pc.sh 192.168.20.11 192.168.20.254"] }
@@ -21,18 +21,18 @@ topology:
     l3sw: { exec: ["sh /lab/net/l3sw.sh"] }
     fw1: { exec: ["sh /lab/net/fw1.sh"] }
     inet1: { exec: ["sh /lab/net/inet1.sh"] }
-    prac1: { image: infralab-server:3 }
-    proxy1: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.40.11 192.168.40.254"] }
-    dhcp1: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.11 192.168.30.254"] }
-    dns1: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.12 192.168.30.254"] }
-    dns2: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.13 192.168.30.254"] }
-    web1: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.21 192.168.30.254"] }
-    web2: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.22 192.168.30.254"] }
-    lb1: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.31 192.168.30.254"] }
-    lb2: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.32 192.168.30.254"] }
-    log1: { image: infralab-server:3, exec: ["sh /lab/net/server.sh 192.168.30.41 192.168.30.254"] }
+    prac1: { image: infralab-server:4 }
+    proxy1: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.40.11 192.168.40.254"] }
+    dhcp1: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.11 192.168.30.254"] }
+    dns1: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.12 192.168.30.254"] }
+    dns2: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.13 192.168.30.254"] }
+    web1: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.21 192.168.30.254"] }
+    web2: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.22 192.168.30.254"] }
+    lb1: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.31 192.168.30.254"] }
+    lb2: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.32 192.168.30.254"] }
+    log1: { image: infralab-server:4, exec: ["sh /lab/net/server.sh 192.168.30.41 192.168.30.254"] }
     mon1:
-      image: infralab-mon:2
+      image: infralab-mon:3
       network-mode: bridge
       ports: ["8080:8080"]
       exec: ["ip addr add 192.168.30.51/24 dev eth1", "ip route add 192.168.0.0/16 via 192.168.30.254"]
