@@ -8,6 +8,7 @@
         "workbench.colorTheme": "Default Dark Modern",
         "workbench.colorCustomizations": { "terminal.background": "#000000" },
         "terminal.integrated.fontSize": 20,
+        "terminal.integrated.stickyScroll.enabled": false,
         "editor.fontSize": 22
       }
     }
