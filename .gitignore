@@ -1,4 +1,4 @@
-.deploy.log
 .build-*.log
-.fault
-clab-*/
+.deploy.log
+.steps.log
+labs/site/clab-site/

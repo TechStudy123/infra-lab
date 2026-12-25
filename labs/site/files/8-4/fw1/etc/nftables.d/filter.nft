@@ -1,0 +1,21 @@
+table inet filter
+delete table inet filter
+
+table inet filter {
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+
+    ct state established,related accept
+    ip saddr 192.168.10.0/24 ip daddr 192.168.40.11 tcp dport 3128 accept    # 社員 → プロキシ
+    ip saddr 192.168.40.11 oifname "eth3" tcp dport { 80, 443 } accept    # プロキシ → 外の Web
+    ip saddr 192.168.40.11 ip daddr { 192.168.30.12, 192.168.30.13 } meta l4proto { tcp, udp } th dport 53 accept    # プロキシ → 名前
+    ip saddr 192.168.20.0/24 oifname "eth3" tcp dport { 80, 443 } accept    # 来客 → 外の Web
+    ip saddr 192.168.20.0/24 oifname "eth3" meta l4proto { tcp, udp } th dport 53 accept    # 来客 → 外の名前
+    ip saddr { 192.168.30.12, 192.168.30.13 } oifname "eth3" meta l4proto { tcp, udp } th dport 53 accept    # DNS → 外の名前
+    ip saddr 192.168.30.41 oifname "eth3" udp dport 123 accept    # 時刻サーバー → 外の時刻
+    ip saddr 192.168.40.11 ip daddr 192.168.30.41 udp dport 123 accept    # DMZ → 時刻サーバー
+    ip saddr 192.168.40.11 ip daddr 192.168.30.41 tcp dport 514 accept    # DMZ → ログサーバー
+
+    log group 1 prefix "DROP "
+  }
+}

@@ -1,0 +1,8 @@
+$TTL 3600
+@       IN SOA  dns1.corp.example.jp. admin.corp.example.jp. (
+                2027010401 ; シリアル番号（直すたびに増やす）
+                3600 900 604800 3600 )
+        IN NS   dns1.corp.example.jp.
+
+11      IN PTR  dhcp1.corp.example.jp.
+12      IN PTR  dns1.corp.example.jp.

@@ -2,7 +2,7 @@
 # ラボの中はインターネットにつながないので、使うパッケージをイメージの中のリポジトリ（/opt/repo）に入れておき、
 # サーバーの中で「dnf install kea」のように、ふつうの手順で入れられるようにする。
 FROM almalinux:10
-RUN dnf -y install systemd dnf-plugins-core createrepo_c iproute iputils procps-ng nano less bind-utils curl openssl tar
+RUN dnf -y install systemd dnf-plugins-core createrepo_c iproute iputils procps-ng nano less bind-utils curl openssl tar diffutils openssh-server openssh-clients
 RUN dnf -y install epel-release || true
 RUN mkdir -p /opt/repo && cd /opt/repo && : > /opt/repo/MISSING \
  && for p in kea bind httpd mod_ssl squid haproxy keepalived freeradius freeradius-utils rsyslog chrony nftables traceroute net-snmp net-snmp-utils tcpdump; do \
@@ -20,5 +20,18 @@ RUN mkdir -p /etc/yum.repos.d/off && mv /etc/yum.repos.d/*.repo /etc/yum.repos.d
  && printf '[lab]\nname=lab\nbaseurl=file:///opt/repo\nenabled=1\ngpgcheck=0\n' > /etc/yum.repos.d/lab.repo \
  && dnf clean all
 RUN systemctl mask systemd-resolved.service systemd-networkd.service getty.target console-getty.service 2>/dev/null; true
+# ラボの中だけで使う鍵（サーバーどうし・管理者の PC から入る）と、外部の Web サイトの証明書を作っておく。
+# 鍵はイメージを作るたびに新しくなり、リポジトリには置かない
+RUN mkdir -p /root/.ssh /opt/lab && ssh-keygen -q -t ed25519 -N '' -C lab -f /root/.ssh/id_ed25519 && cp /root/.ssh/id_ed25519.pub /root/.ssh/authorized_keys \
+ && printf 'StrictHostKeyChecking no\nUserKnownHostsFile /dev/null\nLogLevel ERROR\n' > /root/.ssh/config && chmod 700 /root/.ssh && chmod 600 /root/.ssh/* && ssh-keygen -A && systemctl enable sshd \
+ && cd /opt/lab && openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out public-ca.crt -days 7300 -subj "/CN=Lab Public CA" 2>/dev/null \
+ && openssl req -newkey rsa:2048 -nodes -keyout www.key -out www.csr -subj "/CN=www.example.com" 2>/dev/null \
+ && printf 'subjectAltName=DNS:www.example.com,DNS:news.example.net\nbasicConstraints=CA:FALSE\n' > e.cnf \
+ && openssl x509 -req -in www.csr -CA public-ca.crt -CAkey ca.key -CAcreateserial -days 7200 -extfile e.cnf -out www.crt 2>/dev/null \
+ && rm -f ca.key www.csr e.cnf *.srl
+# lab reset（サーバーを入れたばかりの状態に戻す）で使う、はじめに入っているパッケージの一覧
+RUN rpm -qa --qf '%{NAME}\n' | sort > /usr/share/lab-base-packages
+# ラボの機器は同じカーネルを使うので、カーネルの記録はログに入れない
+RUN mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\nReadKMsg=no\n' > /etc/systemd/journald.conf.d/lab.conf
 STOPSIGNAL SIGRTMIN+3
 CMD ["/usr/sbin/init"]
