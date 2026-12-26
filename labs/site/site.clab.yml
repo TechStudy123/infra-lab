@@ -34,7 +34,7 @@ topology:
     mon1:
       image: infralab-mon:3
       network-mode: bridge
-      ports: ["8080:8080"]
+      ports: ["127.0.0.1:8080:8080"]
       exec: ["ip addr add 192.168.30.51/24 dev eth1", "ip route add 192.168.0.0/16 via 192.168.30.254"]
   links:
     - endpoints: ["pc1:eth1", "sw1:eth1"]

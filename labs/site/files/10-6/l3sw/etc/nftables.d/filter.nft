@@ -11,7 +11,7 @@ table inet filter {
     iifname { "vlan10", "vlan20", "vlan50" } ip daddr 192.168.30.11 udp dport 67 accept    # アドレスの更新
     iifname { "vlan10", "vlan50" } ip daddr { 192.168.30.12, 192.168.30.13 } meta l4proto { tcp, udp } th dport 53 accept    # 名前
     iifname { "vlan10", "vlan50" } ip daddr 192.168.30.30 tcp dport { 80, 443 } accept    # ポータル
-    iifname { "vlan10", "vlan50" } icmp type echo-request accept    # 届くかの確認
+    iifname { "vlan10", "vlan50" } ip daddr 192.168.30.0/24 icmp type echo-request accept    # 届くかの確認
 
     log group 1 prefix "DROP "
   }

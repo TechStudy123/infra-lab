@@ -5,6 +5,7 @@
 #   lab list               機器の一覧
 #   lab in <機器>          機器に入る（出るときは exit）
 #   lab reset <サーバー>   サーバー1台を、何も入っていない新しいサーバーに入れ替える
+#   lab trouble <番号>     総合演習（第10章）の障害を起こす（0 で元に戻す）
 #   lab build              機器の準備（はじめの1回は自動で動く）
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 NODE=infralab-node:3; SRV=infralab-server:4; MON=infralab-mon:3; P=clab-site
@@ -42,7 +43,7 @@ case "$1" in
     done < "$DIR/labs/site/nodes.txt" ;;
   in)
     need "$2"; c="$P-$2"
-    if docker exec "$c" test -x /bin/bash; then exec docker exec -it -w /root -e LAB_PS1="[$2 \W]# " "$c" sh -c 'umask 022; PS1="$LAB_PS1" exec bash --norc'
+    if docker exec "$c" test -x /bin/bash; then exec docker exec -it -w /root -e LANG=C.UTF-8 -e LAB_PS1="[$2 \W]# " "$c" sh -c 'umask 022; PS1="$LAB_PS1" exec bash --norc'
     else exec docker exec -it -w /root -e LAB_PS1="[$2 \W]# " "$c" sh -c 'umask 022; PS1="$LAB_PS1" exec sh'; fi ;;
   reset)
     need "$2"; c="$P-$2"; img=$(docker inspect -f '{{.Config.Image}}' "$c")
@@ -56,5 +57,6 @@ case "$1" in
     docker rm -f "$c-old" >/dev/null
     sleep 2; docker exec "$c" hostname "$2"
     echo "$2 を、何も入っていない新しいサーバーに入れ替えました。" ;;
-  *) sed -n '2,8p' "$0" | sed 's/^# //' ;;
+  trouble) need dhcp1; docker exec "$P-l3sw" ip addr show vlan50 >/dev/null 2>&1 || { echo "先に lab start 10 6 で、総合演習の開始の状態にしてください。"; exit 1; }; bash "$DIR/labs/site/trouble.sh" "$2" ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# //' ;;
 esac

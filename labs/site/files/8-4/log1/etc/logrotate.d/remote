@@ -1,0 +1,13 @@
+# 各サーバーから集めたログ: 1日ごとに分けて、90日分を残す
+/var/log/remote/*.log {
+    daily
+    rotate 90
+    dateext
+    compress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        systemctl kill -s HUP rsyslog.service
+    endscript
+}
